@@ -5,3 +5,4 @@ build_misra.json
 *.o
 include/secrets.h
 .vscode/
+tools/misra/misra_rules.txt

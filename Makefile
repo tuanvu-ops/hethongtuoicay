@@ -2,7 +2,7 @@ CC      ?= gcc
 CFLAGS   = -std=c99 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Ilib/irr_core/include
 CORE     = lib/irr_core/src/irr_ctrl.c
 
-.PHONY: test strict misra clean
+.PHONY: build test strict misra clean
 
 build:
 	mkdir -p build
@@ -15,7 +15,7 @@ strict: build
 	$(CC) $(CFLAGS) -Werror -c $(CORE) -o build/irr_ctrl.o
 
 misra:
-	./tools/misra/run_misra.sh
+	bash tools/misra/run_misra.sh
 
 clean:
 	rm -rf build

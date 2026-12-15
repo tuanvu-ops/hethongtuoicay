@@ -19,4 +19,4 @@
 ## Ngoại lệ
 | ID | Quy tắc | Vị trí | Lý do | Biện pháp |
 |----|---------|--------|-------|-----------|
-| DEV-001 | 8.7 (Advisory) | `irr_init`, `irr_step`, `irr_new_day`, `irr_clear_fault` | Là API công khai, được gọi từ `platform/` và `test/`; cppcheck phân tích riêng thư viện nên báo nhầm | Không rủi ro: hàm cần liên kết ngoài. Hàm nội bộ đều khai báo `static` |
+| DEV-001 | 8.7 (Advisory) | `irr_cfg_valid`, `irr_init`, `irr_step`, `irr_new_day`, `irr_clear_fault`, `irr_restore`, `irr_fault_is_latched` | Là API công khai, được gọi từ `platform/` và `test/`; cppcheck phân tích riêng thư viện nên báo nhầm | Không rủi ro: hàm cần liên kết ngoài. Hàm nội bộ đều khai báo `static` |

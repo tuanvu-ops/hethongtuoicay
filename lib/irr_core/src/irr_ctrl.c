@@ -29,7 +29,9 @@ static irr_fault_t irr_check_current(const irr_ctx_t *ctx, const irr_in_t *in, u
 {
     irr_fault_t f = IRR_FAULT_NONE;
 
-    if ((dt > IRR_SETTLE_MS) && in->pump_ma_valid) {
+    if ((dt > IRR_SETTLE_MS) && (!in->pump_ma_valid) && ctx->cfg->require_current) {
+        f = IRR_FAULT_CURRENT_SENSOR;
+    } else if ((dt > IRR_SETTLE_MS) && in->pump_ma_valid) {
         const uint32_t lo = ((uint32_t)ctx->cfg->i_nom_ma * IRR_DRY_RUN_PCT) / 100U;
         const uint32_t hi = ((uint32_t)ctx->cfg->i_nom_ma * IRR_STALL_PCT) / 100U;
 
@@ -40,6 +42,8 @@ static irr_fault_t irr_check_current(const irr_ctx_t *ctx, const irr_in_t *in, u
         } else {
             /* dong trong dai cho phep */
         }
+    } else {
+        /* chua het thoi gian on dinh, hoac khong bat buoc do dong */
     }
     return f;
 }
@@ -129,6 +133,8 @@ bool irr_cfg_valid(const irr_cfg_t *cfg)
              (cfg->high_x10 <= IRR_PCT_MAX_X10) &&
              (cfg->pulse_ms > 0U) &&
              (cfg->max_pulses > 0U) &&
+             (cfg->daily_budget_ms > 0U) &&
+             (cfg->cooldown_ms > 0U) &&
              (cfg->i_nom_ma > 0U);
     }
     return ok;
@@ -175,5 +181,23 @@ void irr_clear_fault(irr_ctx_t *ctx, uint32_t now_ms)
         (ctx->fault != IRR_FAULT_CONFIG)) {
         ctx->fault = IRR_FAULT_NONE;
         irr_enter(ctx, IRR_ST_COOLDOWN, now_ms);
+    }
+}
+
+bool irr_fault_is_latched(irr_fault_t fault)
+{
+    return ((fault == IRR_FAULT_DRY_RUN) || (fault == IRR_FAULT_STALL) ||
+            (fault == IRR_FAULT_CURRENT_SENSOR));
+}
+
+void irr_restore(irr_ctx_t *ctx, irr_fault_t fault, uint32_t pumped_today_ms, uint32_t now_ms)
+{
+    if ((ctx != NULL) && (ctx->state != IRR_ST_PULSE) && (ctx->fault != IRR_FAULT_CONFIG)) {
+        ctx->pumped_today_ms = pumped_today_ms;
+        if (irr_fault_is_latched(fault)) {
+            ctx->fault = fault;
+            ctx->state = IRR_ST_FAULT;
+            ctx->t_state_ms = now_ms;
+        }
     }
 }

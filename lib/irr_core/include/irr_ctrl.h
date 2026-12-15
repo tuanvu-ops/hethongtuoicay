@@ -24,7 +24,8 @@ typedef enum {
     IRR_FAULT_DRY_RUN,
     IRR_FAULT_STALL,
     IRR_FAULT_CONFIG,
-    IRR_FAULT_INTERNAL
+    IRR_FAULT_INTERNAL,
+    IRR_FAULT_CURRENT_SENSOR    /* bat buoc do dong nhung khong co so do hop le */
 } irr_fault_t;
 
 typedef struct {
@@ -36,6 +37,7 @@ typedef struct {
     uint32_t daily_budget_ms;   /* tong thoi gian bom toi da moi ngay */
     uint16_t i_nom_ma;          /* dong bom dinh muc (mA)             */
     uint8_t  max_pulses;        /* so xung toi da moi dot tuoi        */
+    bool     require_current;   /* true: thieu so do dong khi bom -> FAULT */
 } irr_cfg_t;
 
 typedef struct {
@@ -69,6 +71,8 @@ void irr_init(irr_ctx_t *ctx, const irr_cfg_t *cfg, uint32_t now_ms);
 void irr_step(irr_ctx_t *ctx, const irr_in_t *in, irr_out_t *out);
 void irr_new_day(irr_ctx_t *ctx);
 void irr_clear_fault(irr_ctx_t *ctx, uint32_t now_ms);
+void irr_restore(irr_ctx_t *ctx, irr_fault_t fault, uint32_t pumped_today_ms, uint32_t now_ms);
+bool irr_fault_is_latched(irr_fault_t fault);
 
 #ifdef __cplusplus
 }
